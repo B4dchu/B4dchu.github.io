@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+        content="Office LAN lab: VLANs, trunking, inter-VLAN routing, and STP, documented with configuration and verification.">
+  <meta name="theme-color" content="#0a1120">
+
+  <title>Office LAN Lab | Badchu</title>
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="canonical" href="https://b4dchu.github.io/labs/office-lan.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Office LAN Lab | Badchu">
+  <meta property="og:description"
+        content="VLANs, trunking, inter-VLAN routing, and STP — built, verified, and documented.">
+  <meta property="og:url" content="https://b4dchu.github.io/labs/office-lan.html">
+  <meta property="og:image" content="https://b4dchu.github.io/assets/images/profile.jpg">
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html">Badchu<span>.net</span></a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="../index.html#labs">Labs</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#certifications">Certifications</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="lab-page">
+    <section class="lab-hero">
+      <a class="back-link" href="../index.html#labs">← All labs</a>
+
+      <p class="eyebrow">Lab 01 · In progress</p>
+      <h1>Office LAN</h1>
+
+      <p class="lab-lead">
+        A small office network segmented into Admin, IT, and Guest VLANs,
+        with router-on-a-stick inter-VLAN routing and STP protecting the
+        switch links from loops.
+      </p>
+
+      <div class="lab-meta">
+        <p><strong>Status</strong>In progress</p>
+        <p><strong>Planned tool</strong>Cisco Packet Tracer</p>
+        <p><strong>Focus</strong>VLANs · Trunking · STP</p>
+      </div>
+
+      <p class="lab-notice">
+        Documentation in progress. Configuration and verification sections
+        will be filled from the actual lab build — nothing here is marked
+        complete until it has been configured and tested.
+      </p>
+    </section>
+
+    <nav class="lab-toc" aria-label="Lab contents">
+      <p>Contents</p>
+      <ol>
+        <li><a href="#scenario">Scenario</a></li>
+        <li><a href="#topology">Topology and IP plan</a></li>
+        <li><a href="#build">Build checklist</a></li>
+        <li><a href="#configuration">Key configurations</a></li>
+        <li><a href="#verification">Verification</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#learned">What I learned</a></li>
+      </ol>
+    </nav>
+
+    <section class="section lab-section" id="scenario">
+      <p class="section-label">01 — Scenario</p>
+      <h2>Separate departments, shared switches</h2>
+
+      <p>
+        A small office needs separate networks for Admin, IT, and Guest
+        users while sharing the same physical switches. Traffic between
+        VLANs must pass through the router, where policy can be added
+        later, and the network must survive a switch-link failure without
+        creating a loop.
+      </p>
+
+      <h3>Objectives</h3>
+      <ul>
+        <li>Create and name VLANs 10, 20, 30, and 99.</li>
+        <li>Assign access ports to the correct VLANs.</li>
+        <li>Configure 802.1Q trunks with native VLAN 99.</li>
+        <li>Route between VLANs using router subinterfaces.</li>
+        <li>Verify STP root bridge and port roles.</li>
+        <li>Test connectivity with a ping matrix.</li>
+      </ul>
+    </section>
+
+    <section class="section lab-section" id="topology">
+      <p class="section-label">02 — Topology and IP plan</p>
+      <h2>One router, two switches, four VLANs</h2>
+
+      <pre class="diagram"><code>              R1
+              │  trunk · native VLAN 99
+              S1 ───── trunk ───── S2
+             ╱  ╲                ╱  ╲
+        Admin    IT          Guest   Server</code></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>VLAN</th>
+              <th>Name</th>
+              <th>Subnet</th>
+              <th>Gateway</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>10</td>
+              <td>ADMIN</td>
+              <td>192.168.10.0/24</td>
+              <td>192.168.10.1</td>
+            </tr>
+            <tr>
+              <td>20</td>
+              <td>IT</td>
+              <td>192.168.20.0/24</td>
+              <td>192.168.20.1</td>
+            </tr>
+            <tr>
+              <td>30</td>
+              <td>GUEST</td>
+              <td>192.168.30.0/24</td>
+              <td>192.168.30.1</td>
+            </tr>
+            <tr>
+              <td>99</td>
+              <td>MGMT / native</td>
+              <td>192.168.99.0/24</td>
+              <td>192.168.99.1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section lab-section" id="build">
+      <p class="section-label">03 — Build checklist</p>
+      <h2>Build order</h2>
+
+      <ol class="checklist">
+        <li>Create VLANs 10, 20, 30, and 99 on S1 and S2.</li>
+        <li>Assign PC and server access ports to their VLANs.</li>
+        <li>Configure the S1–S2 and S1–R1 trunks.</li>
+        <li>Set native VLAN 99 on both ends of every trunk.</li>
+        <li>Create one R1 subinterface per VLAN.</li>
+        <li>Confirm the STP root bridge and port states.</li>
+        <li>Shut down unused ports and add descriptions.</li>
+      </ol>
+    </section>
+
+    <section class="section lab-section" id="configuration">
+      <p class="section-label">04 — Key configurations</p>
+      <h2>Configuration evidence</h2>
+
+      <p>
+        The important configuration snippets will be added here after the
+        lab is built. Full device configurations will be linked from the
+        GitHub repository.
+      </p>
+
+      <pre><code>! Pending: switch VLAN and trunk configuration
+! Pending: R1 subinterface configuration</code></pre>
+    </section>
+
+    <section class="section lab-section" id="verification">
+      <p class="section-label">05 — Verification</p>
+      <h2>Proof, not claims</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Check</th>
+              <th>What it proves</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>show vlan brief</code></td>
+              <td>VLANs and access ports are correct</td>
+              <td class="pending">Pending</td>
+            </tr>
+            <tr>
+              <td><code>show interfaces trunk</code></td>
+              <td>Trunks, native VLAN, allowed VLANs</td>
+              <td class="pending">Pending</td>
+            </tr>
+            <tr>
+              <td><code>show spanning-tree</code></td>
+              <td>Root bridge and port roles/states</td>
+              <td class="pending">Pending</td>
+            </tr>
+            <tr>
+              <td><code>show ip route</code></td>
+              <td>All VLAN subnets are connected on R1</td>
+              <td class="pending">Pending</td>
+            </tr>
+            <tr>
+              <td>Ping matrix</td>
+              <td>Gateway and inter-VLAN reachability</td>
+              <td class="pending">Pending</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section lab-section" id="troubleshooting">
+      <p class="section-label">06 — Troubleshooting</p>
+      <h2>Break it, observe it, fix it</h2>
+
+      <p>
+        Planned drill: shut down the S1–S2 trunk, observe STP
+        reconvergence, repeat the ping tests, then restore the link and
+        record what changed.
+      </p>
+
+      <p class="pending">Drill result pending.</p>
+
+      <h3>Traps to watch</h3>
+      <ul>
+        <li>Native VLAN mismatch between trunk ends.</li>
+        <li>Missing <code>encapsulation dot1Q</code> on an R1 subinterface.</li>
+        <li>A PC assigned to the wrong VLAN.</li>
+      </ul>
+    </section>
+
+    <section class="section lab-section" id="learned">
+      <p class="section-label">07 — What I learned</p>
+      <h2>Notes from the build</h2>
+
+      <p class="pending">
+        To be written in my own words after the lab is built and verified.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Bench Curt Jovhin B. Felisco · Badchu</p>
+    <p>Built with HTML, CSS, and a little JavaScript. Hosted on GitHub Pages.</p>
+  </footer>
+</body>
+</html>

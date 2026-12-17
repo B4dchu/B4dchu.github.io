@@ -372,3 +372,188 @@ h2 {
     align-items: flex-start;
   }
 }
+
+/* ===== Lab pages (Sample C) ===== */
+.lab-page {
+  width: min(880px, 100% - 2.5rem);
+}
+
+.lab-hero {
+  padding: 3.5rem 0 2rem;
+}
+
+.back-link {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  text-decoration: none;
+  margin-bottom: 2rem;
+}
+
+.lab-page h1 {
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+}
+
+.lab-lead {
+  color: var(--muted);
+  font-size: 1.12rem;
+  max-width: 42rem;
+}
+
+.lab-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding: 1.25rem 0;
+  margin: 2rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-meta p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.lab-meta strong {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+
+.lab-notice {
+  background: var(--bg-soft);
+  border-left: 3px solid var(--amber);
+  padding: 1rem 1.25rem;
+  color: var(--muted);
+}
+
+.lab-toc {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+}
+
+.lab-toc p {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 0.75rem;
+}
+
+.lab-toc ol {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.lab-toc li {
+  margin: 0.35rem 0;
+}
+
+.lab-toc a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.lab-toc a:hover {
+  color: var(--accent);
+}
+
+.lab-section {
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+}
+
+.lab-section p,
+.lab-section li {
+  color: var(--muted);
+}
+
+.lab-section code {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+
+.lab-section pre {
+  background: #07101f;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  overflow-x: auto;
+}
+
+.lab-section pre code {
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.diagram code {
+  color: var(--accent);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+.lab-section table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+}
+
+.lab-section th,
+.lab-section td {
+  text-align: left;
+  padding: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-section th {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lab-section td {
+  color: var(--muted);
+}
+
+.checklist li {
+  margin: 0.65rem 0;
+}
+
+.pending {
+  font-family: var(--mono);
+  color: var(--amber) !important;
+}
+
+.card-link {
+  margin-top: 1rem !important;
+}
+
+.card-link a {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .lab-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-hero {
+    padding-top: 2.5rem;
+  }
+}
